@@ -1,565 +1,1537 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CINEBOX - Watch & Download Movies</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CINEBOX — Premium Stream &amp; Download Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
+    :root {
+      --bg: #05070c;
+      --surface: rgba(16, 22, 34, 0.82);
+      --surface-solid: #101622;
+      --surface-2: rgba(25, 34, 52, 0.9);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(168, 85, 247, 0.45);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #a855f7;
+      --accent-2: #6366f1;
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --gold: #fbbf24;
+      --grad-primary: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+      --card-grad: linear-gradient(135deg, #3b0764, #0f172a);
+    }
+
     * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { background: #080a10; color: #fff; font-family: Arial, sans-serif; overflow-x: hidden; }
 
-    .navbar {
-      height: 65px; padding: 0 5%; display: flex; align-items: center;
-      justify-content: space-between; background: #0c0e16; position: sticky;
-      top: 0; z-index: 100; border-bottom: 1px solid #1a1d2b;
-    }
-    .logo { font-size: 22px; font-weight: 900; color: white; text-decoration: none; }
-    .logo span { color: #a855f7; }
-    .search-btn {
-      background: #202331; color: white; border: none; padding: 8px 14px;
-      border-radius: 8px; font-size: 18px; cursor: pointer;
-    }
-
-    .hero {
-      min-height: 300px; display: flex; align-items: center; padding: 30px 5%;
-      background: linear-gradient(90deg, #080a10 20%, #080a10dd 70%, transparent),
-                  linear-gradient(0deg, #080a10, transparent 70%),
-                  url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1600");
-      background-size: cover; background-position: center;
-    }
-    .hero-content { max-width: 100%; }
-    .tag { color: #c084fc; letter-spacing: 2px; font-size: 11px; font-weight: bold; }
-    .hero h1 { font-size: clamp(28px, 6vw, 50px); line-height: 1.1; margin: 12px 0; }
-    .hero p { color: #bbb; font-size: 14px; line-height: 1.6; margin-bottom: 18px; }
-
-    .watch-btn {
-      display: inline-block; background: #9333ea; color: white; padding: 12px 20px;
-      border-radius: 8px; text-decoration: none; font-weight: bold; border: none;
-      cursor: pointer; font-size: 14px; text-align: center; width: 100%;
-      transition: 0.2s;
-    }
-    .watch-btn:hover { background: #7e22ce; }
-
-    .movies-section { padding: 25px 4%; }
-    .section-heading { margin-bottom: 15px; }
-    .section-heading h2 { font-size: 22px; margin-bottom: 4px; }
-    .section-heading span { color: #888; font-size: 12px; }
-
-    #searchInput {
-      width: 100%; padding: 12px 15px; border-radius: 8px; border: 1px solid #292d3b;
-      background: #131621; color: white; outline: none; margin-bottom: 15px; font-size: 14px;
+    body {
+      background:
+        radial-gradient(ellipse 80% 45% at 15% -5%, rgba(168, 85, 247, 0.18), transparent 60%),
+        radial-gradient(ellipse 65% 40% at 85% 0%, rgba(34, 211, 238, 0.11), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      padding-bottom: 132px;
+      overflow-x: hidden;
+      min-height: 100vh;
     }
 
-    .ads-group-10, .ads-group-15 {
-      display: flex; flex-direction: column; gap: 10px; width: 100%; align-items: center; margin: 15px 0;
+    /* Top Bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 90;
+      height: 64px; padding: 0 18px;
+      background: rgba(5, 7, 12, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      text-decoration: none; color: var(--text);
+      font-size: 18px; font-weight: 900; letter-spacing: 0.8px;
+    }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--grad-primary);
+      display: grid; place-items: center;
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.35);
+    }
+    .brand span em {
+      font-style: normal;
+      background: linear-gradient(90deg, #c084fc, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .top-icons { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      height: 36px; padding: 0 12px; border-radius: 11px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .icon-btn:hover { border-color: var(--border-strong); background: var(--surface-2); transform: translateY(-1px); }
+    .badge-dot {
+      background: var(--grad-primary); color: #fff; font-size: 10px; font-weight: 800;
+      padding: 1px 6px; border-radius: 999px;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 14px 16px; }
+
+    /* Featured Hero Banner */
+    .hero-banner {
+      position: relative;
+      border-radius: 20px;
       overflow: hidden;
+      min-height: 230px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      background: #0d1220;
+      display: flex;
+      align-items: flex-end;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    @media (min-width: 768px) { .hero-banner { min-height: 300px; } }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background-size: cover; background-position: center;
+      filter: saturate(1.1);
+      transition: background-image 0.4s ease;
+    }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(90deg, rgba(5, 7, 12, 0.94) 10%, rgba(5, 7, 12, 0.55) 60%, rgba(5, 7, 12, 0.25) 100%),
+        linear-gradient(0deg, rgba(5, 7, 12, 0.96) 5%, transparent 65%);
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      padding: 20px; max-width: 620px;
+    }
+    .hero-kicker {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 10px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase;
+      color: #e9d5ff; background: rgba(168, 85, 247, 0.22);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .hero-title { font-size: clamp(22px, 4vw, 34px); font-weight: 900; line-height: 1.12; margin-bottom: 6px; }
+    .hero-meta { font-size: 12px; color: #cbd5e1; margin-bottom: 10px; font-weight: 600; }
+    .hero-desc {
+      font-size: 12.5px; color: #94a3b8; line-height: 1.5; margin-bottom: 14px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-primary {
+      background: var(--grad-primary); color: #fff; border: none; border-radius: 11px;
+      padding: 10px 18px; font-weight: 800; font-size: 13px; cursor: pointer;
+      box-shadow: 0 8px 22px rgba(168, 85, 247, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(168, 85, 247, 0.48); }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.07); color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 11px;
+      padding: 10px 16px; font-weight: 700; font-size: 13px; cursor: pointer;
+      backdrop-filter: blur(8px); transition: all 0.18s ease;
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.13); border-color: rgba(255, 255, 255, 0.3); }
+
+    /* Notice Bar */
+    .notice-bar {
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.12), rgba(34, 211, 238, 0.07));
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      color: #f3e8ff; border-radius: 12px; padding: 10px 14px; font-size: 12px;
+      display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+    }
+    .notice-pill {
+      background: var(--grad-primary); color: #fff; font-size: 10px; font-weight: 800;
+      padding: 2px 8px; border-radius: 6px; letter-spacing: 0.6px; flex-shrink: 0;
     }
 
-    .categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 15px; scrollbar-width: none; }
-    .categories::-webkit-scrollbar { display: none; }
-    .categories button {
-      padding: 8px 16px; border: 1px solid #292d3b; background: #131621;
-      color: #aaa; border-radius: 20px; white-space: nowrap; cursor: pointer; font-size: 13px;
+    /* Search */
+    .search-box {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 6px 6px 6px 14px; margin-bottom: 12px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .categories button.active { background: #9333ea; color: white; border-color: #9333ea; }
+    .search-box:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+    }
+    .search-box input {
+      flex: 1; background: transparent; border: none; color: #fff; font-size: 14px; outline: none;
+    }
+    .search-go {
+      background: var(--grad-primary); color: #fff; border: none;
+      height: 36px; padding: 0 16px; border-radius: 10px; font-weight: 800; font-size: 12px; cursor: pointer;
+    }
 
-    .movie-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .movie-card { cursor: pointer; min-width: 0; position: relative; }
-    .poster {
-      aspect-ratio: 2 / 3; border-radius: 10px; background: #151824;
-      overflow: hidden; border: 1px solid transparent; position: relative;
+    /* Category Chips */
+    .chips-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px;
     }
-    .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .badge-hd {
-      position: absolute; top: 6px; left: 6px; background: #16a34a;
-      color: white; font-size: 9px; font-weight: bold; padding: 2px 6px; border-radius: 4px;
+    @media (min-width: 768px) { .chips-grid { grid-template-columns: repeat(6, 1fr); } }
+    .chip-btn {
+      border: 1px solid var(--border); border-radius: 11px;
+      padding: 10px 8px; color: #cbd5e1; font-size: 11.5px; font-weight: 800; letter-spacing: 0.4px;
+      cursor: pointer; text-align: center; background: var(--surface);
+      transition: all 0.2s ease;
     }
-    .movie-card h3 {
-      margin-top: 8px; font-size: 13px; white-space: nowrap;
-      overflow: hidden; text-overflow: ellipsis;
+    .chip-btn:hover { border-color: rgba(168, 85, 247, 0.45); color: #fff; }
+    .chip-btn.active {
+      background: var(--grad-primary); border-color: transparent; color: #fff;
+      box-shadow: 0 6px 18px rgba(168, 85, 247, 0.35);
     }
-    .movie-card p { color: #888; margin-top: 3px; font-size: 11px; }
 
-    /* Modal */
-    .modal {
-      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(8, 10, 16, 0.95); z-index: 1000; justify-content: center;
-      align-items: center; padding: 10px; overflow-y: auto;
+    /* Hubs */
+    .hub-row {
+      display: grid; grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 10px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px;
     }
-    .modal-content {
-      background: #121520; width: 100%; max-width: 600px; border-radius: 12px;
-      overflow: hidden; border: 1px solid #292d3b; position: relative;
-      max-height: 90vh; overflow-y: auto;
+    .hub-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 10px; text-align: center; cursor: pointer;
+      transition: all 0.2s ease;
     }
-    .close-btn {
-      position: absolute; top: 10px; right: 10px; background: rgba(0, 0, 0, 0.75);
-      color: white; border: none; width: 32px; height: 32px; border-radius: 50%;
-      font-size: 18px; cursor: pointer; z-index: 10; display: flex; align-items: center; justify-content: center;
+    .hub-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
     }
-    .modal-banner { width: 100%; height: 180px; object-fit: cover; }
-    .modal-body { padding: 15px; }
-    .modal-body h2 { font-size: 18px; margin-bottom: 6px; }
-    .modal-meta { color: #c084fc; font-size: 12px; margin-bottom: 10px; font-weight: bold; }
-    .modal-desc { color: #bbb; font-size: 13px; line-height: 1.5; margin-bottom: 15px; }
+    .hub-icon {
+      width: 44px; height: 44px; border-radius: 12px; margin: 0 auto 8px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+      display: grid; place-items: center;
+    }
 
-    /* ডাউনলোড ও ওয়াচ পেজ */
-    #downloadPage {
-      display: none; padding: 20px 4%; max-width: 600px; margin: 0 auto;
-    }
-    .back-btn {
-      background: #202331; color: #fff; border: 1px solid #33384d;
-      padding: 8px 14px; border-radius: 6px; cursor: pointer;
-      font-size: 13px; margin-bottom: 15px; display: inline-block;
-    }
-    .dl-card {
-      background: #121520; border: 1px solid #292d3b; border-radius: 12px;
-      padding: 15px; text-align: center;
-    }
-    .dl-poster {
-      width: 110px; border-radius: 8px; margin: 0 auto 12px; display: block;
-      border: 2px solid #9333ea;
-    }
-    .timer-box {
-      background: #1a1e2e; border: 1px solid #9333ea; border-radius: 10px;
-      padding: 15px; margin: 15px 0;
-    }
-    .timer-circle {
-      width: 50px; height: 50px; border-radius: 50%; background: #9333ea;
-      color: white; font-size: 20px; font-weight: bold; display: flex;
-      align-items: center; justify-content: center; margin: 0 auto 10px;
-      box-shadow: 0 0 10px rgba(147, 51, 234, 0.4);
-    }
-    .dl-links-box {
-      display: none; flex-direction: column; gap: 10px; margin-top: 15px;
-    }
-    .gdrive-btn {
+    /* Section Head */
+    .section-head {
       display: flex; align-items: center; justify-content: space-between;
-      background: linear-gradient(90deg, #16a34a, #15803d); color: white;
-      padding: 12px 15px; border-radius: 8px; text-decoration: none;
-      font-weight: bold; font-size: 13px; border: none; cursor: pointer;
+      margin: 18px 0 12px; gap: 10px; flex-wrap: wrap;
     }
-    .gdrive-btn:hover { opacity: 0.92; }
-    .gdrive-btn span.quality {
-      background: rgba(0,0,0,0.3); padding: 3px 8px; border-radius: 4px; font-size: 11px;
+    .section-head h2 {
+      font-size: 14px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase;
+      display: inline-flex; align-items: center; gap: 8px;
     }
-    .drive-player-box {
-      margin-top: 15px; width: 100%; aspect-ratio: 16 / 9;
-      background: #000; border-radius: 8px; overflow: hidden; display: none;
+    .section-head h2::before {
+      content: ""; width: 4px; height: 15px; border-radius: 4px; background: var(--grad-primary);
     }
-    .drive-player-box iframe { width: 100%; height: 100%; border: none; }
+    .section-head button, .section-head span {
+      color: #c084fc; background: none; border: none; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
 
-    footer {
-      text-align: center; padding: 25px 15px; background: #0c0e16;
-      color: #888; line-height: 1.8; margin-top: 25px; font-size: 13px;
+    /* Filter Bar */
+    .filter-row {
+      display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 12px;
     }
-    footer h2 { color: #a855f7; font-size: 18px; }
+    select, .mini-btn {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+      outline: none; transition: border-color 0.2s ease;
+    }
+    select:focus, .mini-btn:hover { border-color: var(--border-strong); }
 
-    @media (min-width: 768px) {
-      .movie-grid { grid-template-columns: repeat(4, 1fr); gap: 18px; }
-      .hero { padding: 40px 7%; }
-      .movies-section { padding: 30px 7%; }
-      #downloadPage { padding: 25px 7%; }
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .sub-tab {
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 14px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .sub-tab.active {
+      background: rgba(168, 85, 247, 0.2); border-color: var(--accent); color: #fff;
+    }
+
+    /* Poster Grid */
+    .poster-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px;
+    }
+    @media (min-width: 768px) { .poster-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+    @media (min-width: 1080px) { .poster-grid { grid-template-columns: repeat(5, 1fr); gap: 18px; } }
+
+    .poster-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden; cursor: pointer;
+      transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+    .poster-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(168, 85, 247, 0.55);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(168, 85, 247, 0.2);
+    }
+    .poster-wrap { position: relative; aspect-ratio: 2 / 3; background: #0f1522; overflow: hidden; }
+    .poster-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.35s ease;
+    }
+    .poster-card:hover .poster-wrap img { transform: scale(1.06); }
+    .poster-wrap::after {
+      content: ""; position: absolute; inset: auto 0 0 0; height: 42%;
+      background: linear-gradient(0deg, rgba(16, 22, 34, 0.92), transparent);
+      pointer-events: none;
+    }
+    .p-badge {
+      position: absolute; top: 8px; z-index: 2; font-size: 10px; font-weight: 800;
+      padding: 3px 7px; border-radius: 6px; color: #fff; letter-spacing: 0.3px;
+      backdrop-filter: blur(8px);
+    }
+    .p-rate { left: 8px; background: rgba(5, 7, 12, 0.78); color: var(--gold); border: 1px solid rgba(251, 191, 36, 0.3); }
+    .p-qual { right: 8px; background: rgba(16, 185, 129, 0.92); }
+    .p-pin { left: 8px; top: 34px; background: var(--grad-primary); }
+    .p-meta { padding: 10px; }
+    .p-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-sub {
+      margin-top: 5px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--muted);
+    }
+    .p-tag {
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border);
+      padding: 2px 6px; border-radius: 5px; color: #e2e8f0; font-size: 10px; font-weight: 700;
+    }
+
+    /* Pagination */
+    .pager {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 7px; margin: 20px 0;
+    }
+    .pager button, .pager input {
+      background: var(--surface); border: 1px solid var(--border); color: #fff;
+      border-radius: 9px; padding: 8px 13px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .pager button.active { background: var(--grad-primary); border-color: transparent; }
+    .pager input { width: 78px; text-align: center; }
+
+    /* Collections */
+    .collections-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 768px) { .collections-grid { grid-template-columns: repeat(4, 1fr); } }
+    .col-tile {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+      padding: 13px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: left;
+      transition: all 0.2s ease; color: #f8fafc;
+    }
+    .col-tile:hover { border-color: var(--border-strong); background: var(--surface-2); }
+
+    /* Watch View & HLS/MP4 Player */
+    #watchView { display: none; }
+    .player-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 72vh;
+      background: #04060b;
+      border-radius: 0;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.35);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .player-shell.theatre { max-height: 86vh; }
+    .player-shell iframe { width: 100%; height: 100%; border: none; }
+    .player-poster-state {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 2;
+    }
+    .player-poster-state img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; filter: brightness(0.55) saturate(1.1);
+    }
+    .player-poster-scrim {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle, rgba(5, 7, 12, 0.25), rgba(5, 7, 12, 0.85));
+    }
+    .player-big-play {
+      position: relative; z-index: 2;
+      background: var(--grad-primary); color: #fff; border: none;
+      padding: 13px 26px; border-radius: 999px; font-size: 14px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 12px 30px rgba(168, 85, 247, 0.45);
+    }
+    .player-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0;
+    }
+    .timer-overlay {
+      position: absolute; inset: 0; z-index: 4;
+      background: rgba(5, 7, 12, 0.92); backdrop-filter: blur(8px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    }
+    .timer-ring {
+      width: 60px; height: 60px; border-radius: 50%; background: var(--grad-primary);
+      display: grid; place-items: center; font-size: 22px; font-weight: 900;
+      box-shadow: 0 0 28px rgba(168, 85, 247, 0.55);
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .pill-btn {
+      background: var(--surface); border: 1px solid var(--border); color: #e2e8f0;
+      padding: 9px 13px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+      text-decoration: none; transition: all 0.18s ease;
+    }
+    .pill-btn:hover { border-color: var(--border-strong); }
+    .pill-btn.active { background: var(--grad-primary); border-color: transparent; color: #fff; }
+    .action-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+    .episode-panel {
+      display: none; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin: 14px 0;
+    }
+    .episode-list {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 10px;
+    }
+    .poll-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 11px; padding: 11px 14px; margin-bottom: 8px; cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .poll-row:hover { border-color: rgba(168, 85, 247, 0.4); }
+    .poll-row.selected { border-color: var(--accent); background: rgba(168, 85, 247, 0.16); }
+
+    /* Mini Player */
+    .mini-player {
+      display: none; position: fixed; left: 12px; right: 12px; bottom: 72px; z-index: 95;
+      background: rgba(16, 22, 34, 0.92); backdrop-filter: blur(16px);
+      border: 1px solid var(--border-strong); border-radius: 14px;
+      padding: 10px 14px; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 64px; z-index: 100;
+      background: rgba(5, 7, 12, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(6, 1fr);
+    }
+    .nav-item {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; gap: 4px; cursor: pointer; position: relative;
+      transition: color 0.18s ease;
+    }
+    .nav-item svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.9; }
+    .nav-item.active { color: #fff; }
+    .nav-item.active::after {
+      content: ""; position: absolute; top: 0; width: 32px; height: 3px;
+      background: var(--grad-primary); border-radius: 0 0 6px 6px;
+      box-shadow: 0 2px 12px rgba(168, 85, 247, 0.7);
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 120;
+      background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(6px); padding: 14px; overflow-y: auto;
+    }
+    .modal-card {
+      max-width: 540px; margin: 28px auto; background: var(--surface-solid);
+      border: 1px solid var(--border); border-radius: 18px; padding: 20px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+    }
+    .fan-card {
+      border-radius: 16px; padding: 20px; color: #fff;
+      background: var(--card-grad); border: 1px solid rgba(255, 255, 255, 0.18);
+      margin: 14px 0;
+    }
+    .swatches { display: flex; gap: 10px; margin: 10px 0 6px; }
+    .swatch {
+      width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; cursor: pointer;
+    }
+
+    /* Optimized Non-Blocking Ads */
+    .ad-mini-slot {
+      width: 100%; display: flex; justify-content: center; align-items: center;
+      margin: 10px 0 14px; overflow: hidden;
+    }
+    .ads-group-10, .ads-group-15 {
+      display: flex; flex-direction: column; gap: 10px; width: 100%;
+      align-items: center; margin: 18px 0; overflow: hidden;
+    }
+    .ad-unit {
+      width: 100%; display: flex; justify-content: center; align-items: center;
+      min-height: 54px; border-radius: 12px;
+      background: rgba(16, 22, 34, 0.55); border: 1px solid rgba(148, 163, 184, 0.14);
+      padding: 6px; position: relative;
+    }
+    .ad-unit iframe { border: 0; max-width: 100%; display: block; border-radius: 8px; }
+    .ad-native-slot {
+      width: 100%; max-width: 960px; min-height: 80px; border-radius: 14px;
+      background: rgba(16, 22, 34, 0.72); border: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 10px;
+    }
+    .ad-retry-btn {
+      position: absolute; top: 6px; right: 8px; z-index: 3;
+      background: rgba(5, 7, 12, 0.75); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.25);
+      border-radius: 6px; padding: 2px 7px; font-size: 10px; font-weight: 700; cursor: pointer;
     }
   </style>
+
+  <!-- Firebase SDK & Config -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      getDoc,
+      doc
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA6sXS7zP3Kok8OlbEPYY3EKRh0XnDqd6I",
+      authDomain: "movie-69fc6.firebaseapp.com",
+      projectId: "movie-69fc6",
+      storageBucket: "movie-69fc6.firebasestorage.app",
+      messagingSenderId: "949097102660",
+      appId: "1:949097102660:web:97ab037fd174992a5feb11"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    window.db = db;
+    window.collection = collection;
+    window.getDocs = getDocs;
+    window.getDoc = getDoc;
+    window.doc = doc;
+    window.dispatchEvent(new Event("firebase-ready"));
+  </script>
 </head>
 <body>
 
-  <header class="navbar">
-    <a class="logo" href="#" onclick="showHomePage()">CINE<span>BOX</span></a>
-    <button class="search-btn" onclick="focusSearch()">⌕</button>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <a class="brand" href="#" onclick="switchTab('home'); return false;">
+      <span class="brand-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M8 5.5L19 12L8 18.5V5.5Z" fill="#ffffff" />
+        </svg>
+      </span>
+      <span>CINE<em>BOX</em></span>
+    </a>
+
+    <div class="top-icons">
+      <button class="icon-btn" title="Watchlist" onclick="switchTab('downloads')">
+        <span>Watchlist</span>
+        <span class="badge-dot" id="wlBadge">0</span>
+      </button>
+      <button class="icon-btn" onclick="openSettings()">Settings</button>
+    </div>
   </header>
 
-  <!-- হোম পেজ -->
-  <main id="homePage">
-    <section class="hero" id="home">
+  <!-- Main Browse View -->
+  <main class="container" id="browseView">
+    <!-- Featured Hero Banner -->
+    <section class="hero-banner" id="heroBanner">
+      <div class="hero-bg" id="heroBg"></div>
+      <div class="hero-overlay"></div>
       <div class="hero-content">
-        <span class="tag">DIRECT GOOGLE DRIVE STREAM & DOWNLOAD</span>
-        <h1>Unlimited<br>Movies.</h1>
-        <p>Watch online or download high-speed Google Drive links instantly.</p>
-        <a href="#movies" class="watch-btn" style="display:inline-block; width:auto;">Explore Movies →</a>
+        <div class="hero-kicker">Featured • Direct Stream</div>
+        <h1 class="hero-title" id="heroTitle">Unlimited Cinema</h1>
+        <div class="hero-meta" id="heroMeta">HLS / MP4 / Drive Stream &amp; High-Speed Download</div>
+        <p class="hero-desc" id="heroDesc">Explore movies, TV series, and drama with instant streaming and organized downloads.</p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="openFeatured()">▶ Watch Now</button>
+          <button class="btn-secondary" onclick="switchTab('movies')">Explore Movies</button>
+        </div>
       </div>
     </section>
 
-    <section class="movies-section" id="movies">
-      <div class="section-heading">
-        <h2 id="sectionTitle">Available on Google Drive</h2>
-        <span>Tap any movie to Watch or Download</span>
+    <div class="notice-bar">
+      <span class="notice-pill">PORTAL</span>
+      <span>Movies, Series &amp; Drama — HLS / MP4 &amp; Google Drive Supported</span>
+    </div>
+
+    <!-- ছোট ব্যানার অ্যাড ১: Search / চার্চার বক্সের ঠিক উপরে -->
+    <div class="ad-mini-slot" id="aboveSearchAd"></div>
+
+    <div class="search-box">
+      <input type="search" id="searchInput" placeholder="Search movies, series, or drama..." />
+      <button class="search-go" onclick="runQuery()">Search</button>
+    </div>
+
+    <div class="chips-grid" id="chipBar">
+      <button class="chip-btn active" data-source="custom">G-DRIVE</button>
+      <button class="chip-btn" data-mode="movies">MOVIES</button>
+      <button class="chip-btn" data-mode="series">SERIES</button>
+      <button class="chip-btn" data-mode="drama">DRAMA</button>
+      <button class="chip-btn" data-lang="bn">BANGLA</button>
+      <button class="chip-btn" data-genre="16">ANIMATION</button>
+    </div>
+
+    <div class="hub-row">
+      <div class="hub-card" onclick="setSourceAndLoad('custom', 'movie')">
+        <div class="hub-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2"><path d="M12 3l8 14H4L12 3z" /></svg></div>
+        <div style="font-size:12px;font-weight:700;">Drive Vault</div>
       </div>
-
-      <input type="search" id="searchInput" placeholder="Search any movie...">
-
-      <div class="categories" id="categories">
-        <button class="active" data-genre="custom">Available G-Drive</button>
-        <button data-genre="">Trending</button>
-        <button data-genre="28">Action</button>
-        <button data-genre="878">Sci-Fi</button>
-        <button data-genre="18">Drama</button>
-        <button data-genre="35">Comedy</button>
+      <div class="hub-card" onclick="switchTab('movies')">
+        <div class="hub-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M10 9l5 3-5 3V9z" /></svg></div>
+        <div style="font-size:12px;font-weight:700;">Movies Hub</div>
       </div>
-
-      <div class="movie-grid" id="movieGrid"></div>
-
-      <!-- হোম পেজের একদম নিচে ১৫টি ব্যানার অ্যাড -->
-      <div class="ads-group-15" style="margin-top: 35px;">
-        <script>atOptions = {'key' : '2e7601e9a4903b2b62a0188347515e6e', 'format' : 'iframe', 'height' : 90, 'width' : 728, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/2e7601e9a4903b2b62a0188347515e6e"></script>
-        <script data-cfasync="false" src="https://bancadeltempoidea.org/14/7afb72719d852e8d8c62c30347049cbc"></script>
-        <script>atOptions = {'key' : 'c840163a9d0e2cac985c206304ef90e6', 'format' : 'iframe', 'height' : 60, 'width' : 468, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/c840163a9d0e2cac985c206304ef90e6"></script>
-        <script>atOptions = {'key' : '1196b1f23a8f7693bc6a46b11e956d29', 'format' : 'iframe', 'height' : 250, 'width' : 300, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/1196b1f23a8f7693bc6a46b11e956d29"></script>
-        <script>atOptions = {'key' : '04ba5bdc62fb385f2336aeaa4866657e', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/04ba5bdc62fb385f2336aeaa4866657e"></script>
-        <script>atOptions = {'key' : 'fba6266e1bb2c17c74a98d9beecc4488', 'format' : 'iframe', 'height' : 300, 'width' : 160, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/fba6266e1bb2c17c74a98d9beecc4488"></script>
-        <script>atOptions = {'key' : '11c2659717f7fc9d0e57aec3d10e47cd', 'format' : 'iframe', 'height' : 600, 'width' : 160, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/11c2659717f7fc9d0e57aec3d10e47cd"></script>
-        <script data-cfasync="false" src="https://aarems.org/1/aaf28769d454716d823e6ff5823389ca"></script>
-        <script>atOptions = {'key' : '2e7601e9a4903b2b62a0188347515e6e', 'format' : 'iframe', 'height' : 90, 'width' : 728, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/2e7601e9a4903b2b62a0188347515e6e"></script>
-        <script>atOptions = {'key' : 'c840163a9d0e2cac985c206304ef90e6', 'format' : 'iframe', 'height' : 60, 'width' : 468, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/c840163a9d0e2cac985c206304ef90e6"></script>
-        <script>atOptions = {'key' : '1196b1f23a8f7693bc6a46b11e956d29', 'format' : 'iframe', 'height' : 250, 'width' : 300, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/1196b1f23a8f7693bc6a46b11e956d29"></script>
-        <script>atOptions = {'key' : '04ba5bdc62fb385f2336aeaa4866657e', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/04ba5bdc62fb385f2336aeaa4866657e"></script>
-        <script data-cfasync="false" src="https://bancadeltempoidea.org/14/7afb72719d852e8d8c62c30347049cbc"></script>
-        <script async="async" data-cfasync="false" src="https://bancadeltempoidea.org/21/22b8209b432c0c7c295b13d5515fd85f"></script>
-        <script>atOptions = {'key' : 'fba6266e1bb2c17c74a98d9beecc4488', 'format' : 'iframe', 'height' : 300, 'width' : 160, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/fba6266e1bb2c17c74a98d9beecc4488"></script>
+      <div class="hub-card" onclick="switchTab('series')">
+        <div class="hub-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><rect x="2" y="7" width="20" height="13" rx="2" /><path d="M8 3l4 4 4-4" /></svg></div>
+        <div style="font-size:12px;font-weight:700;">Series Hub</div>
       </div>
-    </section>
+      <div class="hub-card" onclick="switchTab('drama')">
+        <div class="hub-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M8 15c1.5 1.5 6.5 1.5 8 0" /></svg></div>
+        <div style="font-size:12px;font-weight:700;">Drama Hub</div>
+      </div>
+    </div>
+
+    <!-- ছোট ব্যানার অ্যাড ২: অ্যাপস/হাব লোগো সারির ঠিক নিচে -->
+    <div class="ad-mini-slot" id="belowHubsAd"></div>
+
+    <div class="filter-row">
+      <select id="languageFilter">
+        <option value="">All Languages</option>
+        <option value="bn">Bangla (BN)</option>
+        <option value="hi">Hindi (HI)</option>
+        <option value="en">English (EN)</option>
+        <option value="ta">Tamil (TA)</option>
+        <option value="te">Telugu (TE)</option>
+        <option value="ml">Malayalam (ML)</option>
+        <option value="ko">Korean (KO)</option>
+        <option value="ja">Japanese (JA)</option>
+      </select>
+      <select id="genreFilter">
+        <option value="">All Genres</option>
+        <option value="28">Action</option>
+        <option value="12">Adventure</option>
+        <option value="16">Animation</option>
+        <option value="35">Comedy</option>
+        <option value="80">Crime</option>
+        <option value="18">Drama</option>
+        <option value="27">Horror</option>
+        <option value="10749">Romance</option>
+        <option value="878">Sci-Fi</option>
+        <option value="53">Thriller</option>
+      </select>
+      <button class="mini-btn" onclick="resetFilters()">Reset</button>
+    </div>
+
+    <div class="sub-tabs" id="dramaSubTabs" style="display:none;">
+      <button class="sub-tab active" data-drama="all" onclick="setDramaScope('all')">All Drama</button>
+      <button class="sub-tab" data-drama="movie" onclick="setDramaScope('movie')">Drama Movies</button>
+      <button class="sub-tab" data-drama="tv" onclick="setDramaScope('tv')">Drama Series</button>
+    </div>
+
+    <div id="collectionsPanel" style="display:none; margin-bottom:14px;">
+      <div class="section-head"><h2>Collections</h2></div>
+      <div class="collections-grid" id="collectionsGrid"></div>
+    </div>
+
+    <div class="section-head">
+      <h2 id="sectionTitle">Available on Google Drive</h2>
+      <span id="resultCount">0 titles</span>
+    </div>
+
+    <div class="poster-grid" id="movieGrid"></div>
+
+    <div class="pager">
+      <button onclick="changePage(-1)">‹</button>
+      <button class="active" id="pageBtn">1</button>
+      <button onclick="changePage(1)">›</button>
+      <input type="number" id="goPageInput" min="1" placeholder="Page" />
+      <button onclick="goToPage()">Go</button>
+    </div>
+
+    <!-- Browse Bottom Ads Group (All 15 units, non-blocking staggered mount) -->
+    <div class="ads-group-15" id="browseAdsGroup" data-ad-group="15" style="margin-top: 28px;"></div>
   </main>
 
-  <!-- ডাউনলোড ও ওয়াচ পেজ -->
-  <section id="downloadPage">
-    <button class="back-btn" onclick="showHomePage()">← Back to Movies</button>
-
-    <div class="dl-card">
-      <img id="dlPoster" class="dl-poster" src="" alt="Poster">
-      <h2 id="dlTitle" style="font-size: 20px; margin-bottom: 4px;">Movie Name</h2>
-      <p id="dlMeta" style="color: #c084fc; font-size: 12px; margin-bottom: 12px;">2026 • Full HD</p>
-
-      <div class="timer-box" id="timerBox">
-        <div class="timer-circle" id="timerCount">15</div>
-        <p style="font-size: 14px; font-weight: bold; color: #fff; margin-bottom: 4px;">Generating High-Speed Google Drive Link...</p>
-        <p id="timerSubText" style="font-size: 11px; color: #aaa;">Please wait 15 seconds while we prepare your download server.</p>
+  <!-- Watch / Detail View -->
+  <section id="watchView">
+    <div class="player-shell" id="playerShell">
+      <div class="player-poster-state" id="playerPosterState">
+        <img id="playerBackdrop" src="" alt="Backdrop" />
+        <div class="player-poster-scrim"></div>
+        <button class="player-big-play" type="button" onclick="playCurrentStream()">▶ Watch Now</button>
       </div>
 
-      <div class="drive-player-box" id="drivePlayerBox">
-        <iframe id="driveIframe" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      <video id="cineboxVideo" controls playsinline preload="metadata" crossorigin="anonymous" style="display:none;width:100%;height:100%;background:#000;"></video>
+      <iframe id="driveIframe" allow="autoplay; fullscreen; encrypted-media" allowfullscreen referrerpolicy="no-referrer" style="display:none;"></iframe>
+
+      <div class="timer-overlay" id="timerOverlay" style="display:none;">
+        <div class="timer-ring" id="timerCount">15</div>
+        <div style="font-size:13px;font-weight:700;">Preparing Stream Server...</div>
+        <button class="mini-btn" type="button" onclick="skipTimerNow()">Play Now</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="player-toolbar">
+        <button class="mini-btn" type="button" onclick="closeWatchView()">← Back</button>
+        <button class="mini-btn" type="button" onclick="reloadStream()">↻ Reload</button>
+        <button class="mini-btn" type="button" onclick="toggleTheatre()">⛶ Theatre</button>
+        <button class="mini-btn" type="button" onclick="toggleFullscreen()">⤢ Fullscreen</button>
+        <button class="mini-btn" type="button" onclick="setPlaybackSpeed(this)">1x Speed</button>
+        <a class="mini-btn" id="externalDriveLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none;text-decoration:none;">↗ Drive Tab</a>
       </div>
 
-      <div class="dl-links-box" id="dlLinksContainer"></div>
+      <h2 id="watchTitle" style="margin-top:10px;font-size:22px;font-weight:900;">Title</h2>
+      <div id="watchMeta" style="color:var(--muted);font-size:12px;margin:4px 0 12px;"></div>
 
-      <!-- ডাউনলোড পেজের নিচে ১৫টি ব্যানার অ্যাড -->
-      <div class="ads-group-15" id="timerEndAds" style="display: flex; margin-top: 25px;">
-        <script>atOptions = {'key' : '2e7601e9a4903b2b62a0188347515e6e', 'format' : 'iframe', 'height' : 90, 'width' : 728, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/2e7601e9a4903b2b62a0188347515e6e"></script>
-        <script data-cfasync="false" src="https://bancadeltempoidea.org/14/7afb72719d852e8d8c62c30347049cbc"></script>
-        <script>atOptions = {'key' : 'c840163a9d0e2cac985c206304ef90e6', 'format' : 'iframe', 'height' : 60, 'width' : 468, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/c840163a9d0e2cac985c206304ef90e6"></script>
-        <script>atOptions = {'key' : '1196b1f23a8f7693bc6a46b11e956d29', 'format' : 'iframe', 'height' : 250, 'width' : 300, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/1196b1f23a8f7693bc6a46b11e956d29"></script>
-        <script>atOptions = {'key' : '04ba5bdc62fb385f2336aeaa4866657e', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/04ba5bdc62fb385f2336aeaa4866657e"></script>
-        <script>atOptions = {'key' : 'fba6266e1bb2c17c74a98d9beecc4488', 'format' : 'iframe', 'height' : 300, 'width' : 160, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/fba6266e1bb2c17c74a98d9beecc4488"></script>
-        <script>atOptions = {'key' : '11c2659717f7fc9d0e57aec3d10e47cd', 'format' : 'iframe', 'height' : 600, 'width' : 160, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/11c2659717f7fc9d0e57aec3d10e47cd"></script>
-        <script data-cfasync="false" src="https://aarems.org/1/aaf28769d454716d823e6ff5823389ca"></script>
-        <script>atOptions = {'key' : '2e7601e9a4903b2b62a0188347515e6e', 'format' : 'iframe', 'height' : 90, 'width' : 728, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/2e7601e9a4903b2b62a0188347515e6e"></script>
-        <script>atOptions = {'key' : 'c840163a9d0e2cac985c206304ef90e6', 'format' : 'iframe', 'height' : 60, 'width' : 468, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/c840163a9d0e2cac985c206304ef90e6"></script>
-        <script>atOptions = {'key' : '1196b1f23a8f7693bc6a46b11e956d29', 'format' : 'iframe', 'height' : 250, 'width' : 300, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/1196b1f23a8f7693bc6a46b11e956d29"></script>
-        <script>atOptions = {'key' : '04ba5bdc62fb385f2336aeaa4866657e', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/04ba5bdc62fb385f2336aeaa4866657e"></script>
-        <script data-cfasync="false" src="https://bancadeltempoidea.org/14/7afb72719d852e8d8c62c30347049cbc"></script>
-        <script async="async" data-cfasync="false" src="https://bancadeltempoidea.org/21/22b8209b432c0c7c295b13d5515fd85f"></script>
-        <script>atOptions = {'key' : 'fba6266e1bb2c17c74a98d9beecc4488', 'format' : 'iframe', 'height' : 300, 'width' : 160, 'params' : {}};</script>
-        <script src="https://bancadeltempoidea.org/22/fba6266e1bb2c17c74a98d9beecc4488"></script>
+      <div class="episode-panel" id="episodePanel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:13px;">Episodes</strong>
+          <select id="seasonSelect" onchange="loadSeasonEpisodes(this.value)"></select>
+        </div>
+        <div class="episode-list" id="episodeList"></div>
       </div>
+
+      <div class="section-head"><h2>Servers</h2></div>
+      <div class="pill-row" id="serverPills">
+        <button class="pill-btn active" type="button">Primary Stream</button>
+        <button class="pill-btn" type="button">Mirror 1</button>
+        <button class="pill-btn" type="button">Mirror 2</button>
+      </div>
+
+      <div class="section-head"><h2>Quality</h2></div>
+      <div class="pill-row" id="qualityPills">
+        <button class="pill-btn active" type="button">Auto</button>
+        <button class="pill-btn" type="button">480p</button>
+        <button class="pill-btn" type="button">720p</button>
+        <button class="pill-btn" type="button">1080p</button>
+        <button class="pill-btn" type="button">2160p</button>
+      </div>
+
+      <div class="action-pair">
+        <button class="btn-secondary" id="watchSaveBtn" onclick="toggleWatchlistCurrent()">+ Add to Watchlist</button>
+        <button class="btn-primary" onclick="scrollToLinks()">Download Links</button>
+      </div>
+
+      <div id="dlLinksBox" class="pill-row" style="flex-direction:column;"></div>
+
+      <div class="section-head">
+        <h2>Storyline</h2>
+        <button onclick="toggleBanglaStory()">বাংলা টগল</button>
+      </div>
+      <p id="watchOverview" style="color:#cbd5e1;font-size:13.5px;line-height:1.65;"></p>
+
+      <div class="section-head"><h2>Audience Rating</h2></div>
+      <div class="poll-row" data-vote="must" onclick="castVote('must')"><span>Must Watch</span><strong id="voteMust">1933</strong></div>
+      <div class="poll-row" data-vote="good" onclick="castVote('good')"><span>Good</span><strong id="voteGood">236</strong></div>
+      <div class="poll-row" data-vote="avg" onclick="castVote('avg')"><span>Average</span><strong id="voteAvg">176</strong></div>
+
+      <div class="ads-group-15" id="watchAdsGroup" data-ad-group="15" style="margin-top: 24px;"></div>
     </div>
   </section>
 
-  <!-- Movie Details Modal -->
-  <div class="modal" id="movieModal">
-    <div class="modal-content">
-      <button class="close-btn" onclick="closeModal()">×</button>
-      <img id="modalBanner" class="modal-banner" src="" alt="Banner">
-      <div class="modal-body">
-        <h2 id="modalTitle">Movie Title</h2>
-        <div class="modal-meta" id="modalMeta">2026 • ★ 8.5</div>
-        <p class="modal-desc" id="modalDesc">Loading details...</p>
-        <button class="watch-btn" id="playTrailerBtn" onclick="handleMovieClick()">▶ Watch / Download Movie</button>
+  <!-- Mini Player -->
+  <div class="mini-player" id="miniPlayer">
+    <div style="min-width:0;cursor:pointer;" onclick="reopenWatchView()">
+      <div id="miniTitle" style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Playing...</div>
+      <div style="font-size:10px;color:var(--muted);">Tap to expand player</div>
+    </div>
+    <button class="mini-btn" onclick="stopMiniPlayer()">✕</button>
+  </div>
 
-        <!-- মোডাল পপআপের একদম নিচে ১০টি ব্যানার অ্যাড -->
-        <div class="ads-group-10" style="margin-top: 12px;">
-          <script>atOptions = {'key' : '1196b1f23a8f7693bc6a46b11e956d29', 'format' : 'iframe', 'height' : 250, 'width' : 300, 'params' : {}};</script>
-          <script src="https://bancadeltempoidea.org/22/1196b1f23a8f7693bc6a46b11e956d29"></script>
-          <script>atOptions = {'key' : '04ba5bdc62fb385f2336aeaa4866657e', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {}};</script>
-          <script src="https://bancadeltempoidea.org/22/04ba5bdc62fb385f2336aeaa4866657e"></script>
-          <script>atOptions = {'key' : 'fba6266e1bb2c17c74a98d9beecc4488', 'format' : 'iframe', 'height' : 300, 'width' : 160, 'params' : {}};</script>
-          <script src="https://bancadeltempoidea.org/22/fba6266e1bb2c17c74a98d9beecc4488"></script>
-          <script data-cfasync="false" src="https://aarems.org/1/aaf28769d454716d823e6ff5823389ca"></script>
-          <script>atOptions = {'key' : 'c840163a9d0e2cac985c206304ef90e6', 'format' : 'iframe', 'height' : 60, 'width' : 468, 'params' : {}};</script>
-          <script src="https://bancadeltempoidea.org/22/c840163a9d0e2cac985c206304ef90e6"></script>
-          <script>atOptions = {'key' : '2e7601e9a4903b2b62a0188347515e6e', 'format' : 'iframe', 'height' : 90, 'width' : 728, 'params' : {}};</script>
-          <script src="https://bancadeltempoidea.org/22/2e7601e9a4903b2b62a0188347515e6e"></script>
-          <script data-cfasync="false" src="https://bancadeltempoidea.org/14/7afb72719d852e8d8c62c30347049cbc"></script>
-          <script>atOptions = {'key' : '11c2659717f7fc9d0e57aec3d10e47cd', 'format' : 'iframe', 'height' : 600, 'width' : 160, 'params' : {}};</script>
-          <script src="https://bancadeltempoidea.org/22/11c2659717f7fc9d0e57aec3d10e47cd"></script>
-          <script async="async" data-cfasync="false" src="https://bancadeltempoidea.org/21/22b8209b432c0c7c295b13d5515fd85f"></script>
-          <script>atOptions = {'key' : 'fba6266e1bb2c17c74a98d9beecc4488', 'format' : 'iframe', 'height' : 300, 'width' : 160, 'params' : {}};</script>
-          <script src="https://bancadeltempoidea.org/22/fba6266e1bb2c17c74a98d9beecc4488"></script>
-        </div>
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this)closeSettings()">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>CINEBOX Settings</h3>
+        <button class="mini-btn" onclick="closeSettings()">✕</button>
       </div>
+      <div class="fan-card" id="fanCard">
+        <div style="font-size:11px;letter-spacing:1.5px;opacity:0.85;">CINEBOX PASS</div>
+        <div style="font-size:20px;font-weight:900;margin:12px 0 6px;letter-spacing:2px;">CB-STREAM-PORTAL</div>
+        <div style="font-size:12px;opacity:0.9;">Theme accent preview</div>
+      </div>
+      <div class="swatches">
+        <button class="swatch" style="background:#3b0764;" onclick="setFanGrad('linear-gradient(135deg,#3b0764,#0f172a)')"></button>
+        <button class="swatch" style="background:#1d4ed8;" onclick="setFanGrad('linear-gradient(135deg,#1d4ed8,#0f172a)')"></button>
+        <button class="swatch" style="background:#047857;" onclick="setFanGrad('linear-gradient(135deg,#047857,#064e3b)')"></button>
+        <button class="swatch" style="background:#334155;" onclick="setFanGrad('linear-gradient(135deg,#334155,#090d16)')"></button>
+      </div>
+      <div class="ads-group-10" id="modalAdsGroup" data-ad-group="10" style="margin-top: 14px;"></div>
     </div>
   </div>
 
-  <footer>
-    <h2>CINEBOX</h2>
-    <p>High-Speed Google Drive Movie Portal</p>
-    <p>© 2026 CINEBOX. All rights reserved.</p>
-  </footer>
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-nav="home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" data-nav="movies" onclick="switchTab('movies')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 12h18"/></svg>
+      <span>Movies</span>
+    </button>
+    <button class="nav-item" data-nav="series" onclick="switchTab('series')">
+      <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M8 2l4 4 4-4"/></svg>
+      <span>Series</span>
+    </button>
+    <button class="nav-item" data-nav="drama" onclick="switchTab('drama')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14.5c1.6 1.8 6.4 1.8 8 0"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/></svg>
+      <span>Drama</span>
+    </button>
+    <button class="nav-item" data-nav="categories" onclick="switchTab('categories')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Categories</span>
+    </button>
+    <button class="nav-item" data-nav="downloads" onclick="switchTab('downloads')">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
+      <span>Watchlist</span>
+    </button>
+  </nav>
 
   <script>
     const API_KEY = "fad86037066e7c1fc5a2016ad3f746c8";
     const BASE_URL = "https://api.themoviedb.org/3";
     const IMG_URL = "https://image.tmdb.org/t/p/w500";
-    const BACKDROP_URL = "https://image.tmdb.org/t/p/w780";
+    const BACKDROP_URL = "https://image.tmdb.org/t/p/w1280";
+    const WATCHLIST_KEY = "cinebox_watchlist_v1";
 
-    const DEFAULT_DRIVE_MOVIES = {
-      "533535": [
-        { label: "Watch Online (Google Drive Player)", quality: "HD Stream", driveFileId: "1A2B3C4D5E", isStream: true },
-        { label: "Download 720p (Google Drive)", quality: "850 MB", url: "https://drive.google.com/file/d/1A2B3C4D5E/view" }
-      ]
-    };
+    let GOOGLE_DRIVE_MOVIES = {};
+    let CACHED_FIREBASE_MOVIES = [];
+    let SITE_SETTINGS = { timer: 15 };
+    let WATCHLIST = JSON.parse(localStorage.getItem(WATCHLIST_KEY) || "[]");
 
-    let GOOGLE_DRIVE_MOVIES = JSON.parse(localStorage.getItem("cinebox_movies")) || DEFAULT_DRIVE_MOVIES;
-    let SITE_SETTINGS = JSON.parse(localStorage.getItem("cinebox_settings")) || { timer: 15, adCode: "" };
-
-    const homePage = document.getElementById("homePage");
-    const downloadPage = document.getElementById("downloadPage");
-    const grid = document.getElementById("movieGrid");
-    const searchInput = document.getElementById("searchInput");
-    const sectionTitle = document.getElementById("sectionTitle");
-    const modal = document.getElementById("movieModal");
-    const modalBanner = document.getElementById("modalBanner");
-    const playTrailerBtn = document.getElementById("playTrailerBtn");
-
+    let activeTab = "home";
+    let activeSource = "custom";
+    let mediaMode = "movie";
+    let dramaScope = "all";
+    let currentPage = 1;
     let currentMovie = null;
-    let countdownInterval = null;
+    let featuredMovie = null;
+    let countdownTimer = null;
+    let banglaToggle = false;
+    let searchDebounce = null;
 
-    async function loadCustomDriveMovies() {
-      grid.innerHTML = "<p style='color:#888;'>Loading Google Drive Movies...</p>";
-      const ids = Object.keys(GOOGLE_DRIVE_MOVIES);
-      const movies = [];
-      for (const id of ids) {
-        try {
-          const res = await fetch(`${BASE_URL}/movie/${id}?api_key=${API_KEY}`);
-          const data = await res.json();
-          if (data && data.id) movies.push(data);
-        } catch (e) {}
-      }
-      displayMovies(movies);
+    let hlsInstance = null;
+    let activeStreamItem = null;
+    let speedIndex = 0;
+    const speeds = [1, 1.25, 1.5, 2];
+
+    const COLLECTIONS = [
+      { label: "Action", genre: "28", mode: "movie" },
+      { label: "Adventure", genre: "12", mode: "movie" },
+      { label: "Bangla", lang: "bn", mode: "movie" },
+      { label: "Hindi Action", lang: "hi", genre: "28", mode: "movie" },
+      { label: "K-Drama", lang: "ko", genre: "18", mode: "tv" },
+      { label: "Horror", genre: "27", mode: "movie" },
+      { label: "Sci-Fi", genre: "878", mode: "movie" },
+      { label: "Romance", genre: "10749", mode: "movie" }
+    ];
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    async function fetchMovies(url) {
-      grid.innerHTML = "<p style='color:#888;'>Loading movies...</p>";
-      try {
-        let res = await fetch(url);
-        let data = await res.json();
-        displayMovies(data.results || []);
-      } catch (err) {
-        grid.innerHTML = "<p style='color:#f87171;'>মুভি লোড করতে সমস্যা হয়েছে।</p>";
-      }
+    function normalizeItem(item, fallbackType = "movie") {
+      const mediaType = item.media_type || fallbackType;
+      return {
+        ...item,
+        media_type: mediaType,
+        title: item.title || item.name || "Untitled",
+        release_date: item.release_date || item.first_air_date || ""
+      };
     }
 
-    function displayMovies(movies) {
-      grid.innerHTML = "";
-      if (!movies.length) {
-        grid.innerHTML = "<p style='color:#888;'>কোনো মুভি পাওয়া যায়নি।</p>";
+    function updateHeroBanner(movie) {
+      if (!movie) return;
+      featuredMovie = movie;
+      const bg = movie.backdrop_path ? (BACKDROP_URL + movie.backdrop_path) : (movie.poster_path ? (IMG_URL + movie.poster_path) : "");
+      if (bg) document.getElementById("heroBg").style.backgroundImage = `url("${bg}")`;
+      document.getElementById("heroTitle").textContent = movie.title || "Unlimited Cinema";
+      const year = (movie.release_date || "").slice(0, 4) || "2026";
+      const rating = typeof movie.vote_average === "number" ? movie.vote_average.toFixed(1) : "N/A";
+      const typeLabel = movie.media_type === "tv" ? "SERIES" : "MOVIE";
+      document.getElementById("heroMeta").textContent = `${year} • ★ ${rating} • ${typeLabel} • Direct Stream`;
+      document.getElementById("heroDesc").textContent = movie.overview || "Stream or download high-speed links instantly.";
+    }
+
+    function openFeatured() { if (featuredMovie) openWatchView(featuredMovie); }
+    function syncWatchlistBadge() { document.getElementById("wlBadge").textContent = String(WATCHLIST.length); }
+
+    function renderCollections() {
+      const box = document.getElementById("collectionsGrid");
+      box.innerHTML = "";
+      COLLECTIONS.forEach(c => {
+        const b = document.createElement("button");
+        b.className = "col-tile";
+        b.textContent = c.label;
+        b.onclick = () => {
+          mediaMode = c.mode || "movie";
+          activeSource = "discover";
+          currentPage = 1;
+          document.getElementById("languageFilter").value = c.lang || "";
+          document.getElementById("genreFilter").value = c.genre || "";
+          runQuery();
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      currentPage = 1;
+      document.getElementById("watchView").style.display = "none";
+      document.getElementById("browseView").style.display = "block";
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n.dataset.nav === tab));
+
+      const isHome = tab === "home";
+      const hero = document.getElementById("heroBanner");
+      const notice = document.querySelector(".notice-bar");
+      if (hero) hero.style.display = isHome ? "flex" : "none";
+      if (notice) notice.style.display = isHome ? "flex" : "none";
+      document.getElementById("collectionsPanel").style.display = tab === "categories" ? "block" : "none";
+      document.getElementById("dramaSubTabs").style.display = tab === "drama" ? "flex" : "none";
+
+      if (tab === "downloads") {
+        activeSource = "watchlist";
+        renderMovies(filterMovies(WATCHLIST));
+        document.getElementById("sectionTitle").textContent = "My Watchlist";
+        return;
+      }
+      if (tab === "movies") {
+        mediaMode = "movie";
+        activeSource = "discover";
+        if (document.getElementById("genreFilter").value === "18") document.getElementById("genreFilter").value = "";
+        runQuery();
+        return;
+      }
+      if (tab === "series") {
+        mediaMode = "tv";
+        activeSource = "discover";
+        if (document.getElementById("genreFilter").value === "18") document.getElementById("genreFilter").value = "";
+        runQuery();
+        return;
+      }
+      if (tab === "drama") {
+        activeSource = "discover";
+        dramaScope = "all";
+        document.querySelectorAll("#dramaSubTabs .sub-tab").forEach(t => t.classList.toggle("active", t.dataset.drama === "all"));
+        document.getElementById("genreFilter").value = "18";
+        runQuery();
         return;
       }
 
-      movies.forEach(movie => {
-        if (!movie.poster_path) return;
-        const card = document.createElement("div");
-        card.className = "movie-card";
-        
-        // মুভিতে ক্লিক করলেই শুধুমাত্র আপনার দেওয়া ওই ২টি ডিরেক্ট লিংক ওপেন হবে
-        card.onclick = () => {
-          window.open("https://auctionr.org/4/e8176a960d0e82f6363248b646e24c30", "_blank");
-          window.open("https://auctionr.org/4/c1a3941f3b0c321b513264807f399158", "_blank");
-          openDetails(movie);
-        };
+      document.getElementById("genreFilter").value = "";
+      activeSource = CACHED_FIREBASE_MOVIES.length ? "custom" : "discover";
+      mediaMode = "movie";
+      runQuery();
+    }
 
-        const year = movie.release_date ? movie.release_date.split("-")[0] : "N/A";
-        const rating = movie.vote_average ? movie.vote_average.toFixed(1) : "N/A";
-        const hasDrive = GOOGLE_DRIVE_MOVIES[movie.id] ? `<span class="badge-hd">G-DRIVE</span>` : "";
+    function setDramaScope(scope) {
+      dramaScope = scope;
+      currentPage = 1;
+      document.querySelectorAll("#dramaSubTabs .sub-tab").forEach(t => t.classList.toggle("active", t.dataset.drama === scope));
+      runQuery();
+    }
+
+    function setSourceAndLoad(source, mode = "movie") {
+      activeSource = source;
+      mediaMode = mode;
+      currentPage = 1;
+      runQuery();
+    }
+
+    function resetFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("languageFilter").value = "";
+      document.getElementById("genreFilter").value = activeTab === "drama" ? "18" : "";
+      currentPage = 1;
+      runQuery();
+    }
+
+    function filterMovies(list) {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const lang = document.getElementById("languageFilter").value;
+      const genre = document.getElementById("genreFilter").value;
+      return list.filter(m => {
+        if (!m || !m.poster_path) return false;
+        if (lang && m.original_language !== lang) return false;
+        if (genre && !(m.genre_ids || []).map(Number).includes(Number(genre))) return false;
+        if (q && !(m.title || m.name || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    async function runQuery() {
+      const q = document.getElementById("searchInput").value.trim();
+      const lang = document.getElementById("languageFilter").value;
+      const genre = document.getElementById("genreFilter").value;
+      document.getElementById("pageBtn").textContent = String(currentPage);
+
+      if (activeSource === "watchlist") {
+        document.getElementById("sectionTitle").textContent = "My Watchlist";
+        renderMovies(filterMovies(WATCHLIST));
+        return;
+      }
+
+      if (activeSource === "custom" && CACHED_FIREBASE_MOVIES.length && !q && !lang && !genre && activeTab === "home") {
+        document.getElementById("sectionTitle").textContent = "Available on Google Drive";
+        renderMovies(CACHED_FIREBASE_MOVIES);
+        updateHeroBanner(CACHED_FIREBASE_MOVIES[0]);
+        return;
+      }
+
+      if (activeTab === "drama" && dramaScope === "all" && !q) {
+        const params = new URLSearchParams({ api_key: API_KEY, page: String(currentPage), with_genres: genre || "18", sort_by: "popularity.desc" });
+        if (lang) params.set("with_original_language", lang);
+        const [mRes, tRes] = await Promise.all([
+          fetch(`${BASE_URL}/discover/movie?${params.toString()}`).then(r => r.json()),
+          fetch(`${BASE_URL}/discover/tv?${params.toString()}`).then(r => r.json())
+        ]);
+        const merged = [
+          ...(mRes.results || []).map(x => normalizeItem(x, "movie")),
+          ...(tRes.results || []).map(x => normalizeItem(x, "tv"))
+        ].sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+        document.getElementById("sectionTitle").textContent = "Drama (Movies & Series)";
+        renderMovies(merged);
+        if (merged[0]) updateHeroBanner(merged[0]);
+        return;
+      }
+
+      const type = activeTab === "series" ? "tv" : (activeTab === "drama" && dramaScope !== "all" ? dramaScope : mediaMode);
+      let url = `${BASE_URL}/trending/${type}/week?api_key=${API_KEY}&page=${currentPage}`;
+
+      if (q) {
+        url = `${BASE_URL}/search/${type}?api_key=${API_KEY}&query=${encodeURIComponent(q)}&page=${currentPage}`;
+      } else if (lang || genre) {
+        const params = new URLSearchParams({ api_key: API_KEY, page: String(currentPage), sort_by: "popularity.desc" });
+        if (lang) params.set("with_original_language", lang);
+        if (genre) params.set("with_genres", genre);
+        url = `${BASE_URL}/discover/${type}?${params.toString()}`;
+      }
+
+      const titleMap = {
+        movies: "Movies",
+        series: "TV Series",
+        drama: dramaScope === "tv" ? "Drama Series" : "Drama Movies",
+        categories: "Filtered Results",
+        home: "Trending Movies"
+      };
+      document.getElementById("sectionTitle").textContent = q ? `Search: ${q}` : (titleMap[activeTab] || "Movies");
+
+      const res = await fetch(url);
+      const data = await res.json();
+      const items = filterMovies((data.results || []).map(x => normalizeItem(x, type)));
+      renderMovies(items);
+      if (items[0]) updateHeroBanner(items[0]);
+    }
+
+    function renderMovies(movies) {
+      const grid = document.getElementById("movieGrid");
+      grid.innerHTML = "";
+      document.getElementById("resultCount").textContent = `${movies.length} titles`;
+
+      movies.forEach(m => {
+        const card = document.createElement("div");
+        card.className = "poster-card";
+        card.onclick = () => openWatchView(m);
+
+        const rating = typeof m.vote_average === "number" ? m.vote_average.toFixed(1) : "N/A";
+        const isDrive = Boolean(GOOGLE_DRIVE_MOVIES[m.id]);
+        const isTv = m.media_type === "tv";
 
         card.innerHTML = `
-          <div class="poster">
-            ${hasDrive}
-            <img src="${IMG_URL + movie.poster_path}" alt="${movie.title}" loading="lazy">
+          <div class="poster-wrap">
+            <img src="${IMG_URL + m.poster_path}" loading="lazy" alt="${escapeHtml(m.title)}" />
+            <span class="p-badge p-rate">★ ${rating}</span>
+            <span class="p-badge p-qual">${isDrive ? "G-DRIVE" : (isTv ? "SERIES" : "HD")}</span>
+            ${isDrive ? '<span class="p-badge p-pin">STREAM</span>' : ""}
           </div>
-          <h3>${movie.title}</h3>
-          <p>${year} • ★ ${rating}</p>
+          <div class="p-meta">
+            <div class="p-title">${escapeHtml(m.title)}</div>
+            <div class="p-sub">
+              <span>${(m.release_date || "").slice(0, 4) || "2026"}</span>
+              <span class="p-tag">${isTv ? "TV" : (m.original_language || "EN").toUpperCase()}</span>
+            </div>
+          </div>
         `;
         grid.appendChild(card);
       });
     }
 
-    function openDetails(movie) {
-      currentMovie = movie;
-      const year = movie.release_date ? movie.release_date.split("-")[0] : "N/A";
-      const rating = movie.vote_average ? movie.vote_average.toFixed(1) : "N/A";
-
-      document.getElementById("modalTitle").textContent = movie.title;
-      document.getElementById("modalMeta").textContent = `${year} • ★ ${rating} • Lang: ${movie.original_language.toUpperCase()}`;
-      document.getElementById("modalDesc").textContent = movie.overview || "No description available.";
-
-      const bannerPath = movie.backdrop_path || movie.poster_path;
-      modalBanner.src = BACKDROP_URL + bannerPath;
-      playTrailerBtn.textContent = "▶ Watch / Download Movie";
-
-      modal.style.display = "flex";
+    /* HLS / MP4 / Drive Player Controls */
+    function destroyHls() {
+      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
     }
 
-    function handleMovieClick() {
-      if (!currentMovie) return;
-      openDownloadPage(currentMovie);
+    function setStreamBackdrop(movie) {
+      const backdrop = movie.backdrop_path ? (BACKDROP_URL + movie.backdrop_path) : (movie.poster_path ? (IMG_URL + movie.poster_path) : "");
+      document.getElementById("playerBackdrop").src = backdrop;
+      document.getElementById("playerPosterState").style.display = "flex";
+      document.getElementById("cineboxVideo").style.display = "none";
+      document.getElementById("driveIframe").style.display = "none";
+      document.getElementById("externalDriveLink").style.display = "none";
     }
 
-    function openDownloadPage(movie) {
-      closeModal();
-      homePage.style.display = "none";
-      downloadPage.style.display = "block";
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    function activateStreamItem(item = activeStreamItem) {
+      if (!item) return;
+      activeStreamItem = item;
 
-      document.getElementById("dlPoster").src = IMG_URL + movie.poster_path;
-      document.getElementById("dlTitle").textContent = movie.title;
-      const year = movie.release_date ? movie.release_date.split("-")[0] : "2026";
-      document.getElementById("dlMeta").textContent = `${year} • Dual Audio / Original • Google Drive Server`;
+      const video = document.getElementById("cineboxVideo");
+      const iframe = document.getElementById("driveIframe");
+      const posterState = document.getElementById("playerPosterState");
+      const timerOverlay = document.getElementById("timerOverlay");
+      const extLink = document.getElementById("externalDriveLink");
 
-      const drivePlayerBox = document.getElementById("drivePlayerBox");
-      const driveIframe = document.getElementById("driveIframe");
-      drivePlayerBox.style.display = "none";
-      driveIframe.src = "";
+      clearInterval(countdownTimer);
+      destroyHls();
+      posterState.style.display = "none";
+      timerOverlay.style.display = "none";
 
-      const timerBox = document.getElementById("timerBox");
-      const timerCount = document.getElementById("timerCount");
-      const timerSubText = document.getElementById("timerSubText");
-      const container = document.getElementById("dlLinksContainer");
+      const directUrl = item.streamUrl || (item.url && /\.(m3u8|mp4|webm|ogg)(\?|$)/i.test(item.url) ? item.url : "");
 
-      container.innerHTML = "";
-      container.style.display = "none";
-      timerBox.style.display = "block";
+      if (directUrl) {
+        iframe.style.display = "none";
+        iframe.src = "";
+        extLink.style.display = "none";
+        video.style.display = "block";
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
 
-      clearInterval(countdownInterval);
-      
-      let timeLeft = parseInt(SITE_SETTINGS.timer) || 15;
-      timerCount.textContent = timeLeft;
-      timerSubText.textContent = `Please wait ${timeLeft} seconds while we prepare your download server.`;
-
-      countdownInterval = setInterval(() => {
-        timeLeft--;
-        timerCount.textContent = timeLeft;
-        if (timeLeft <= 0) {
-          clearInterval(countdownInterval);
-          timerBox.style.display = "none";
-          container.style.display = "flex";
-        }
-      }, 1000);
-
-      const links = GOOGLE_DRIVE_MOVIES[movie.id];
-
-      if (links && links.length > 0) {
-        links.forEach(item => {
-          if (item.isStream && item.driveFileId) {
-            const btn = document.createElement("button");
-            btn.className = "gdrive-btn";
-            btn.style.background = "linear-gradient(90deg, #9333ea, #7e22ce)";
-            btn.innerHTML = `<span>▶ ${item.label}</span> <span class="quality">${item.quality}</span>`;
-            btn.onclick = () => {
-              drivePlayerBox.style.display = "block";
-              driveIframe.src = `https://drive.google.com/file/d/${item.driveFileId}/preview`;
-            };
-            container.appendChild(btn);
+        if (/\.m3u8(\?|$)/i.test(directUrl)) {
+          if (video.canPlayType("application/vnd.apple.mpegurl")) {
+            video.src = directUrl;
+            video.play().catch(() => {});
+          } else if (window.Hls && Hls.isSupported()) {
+            hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true });
+            hlsInstance.loadSource(directUrl);
+            hlsInstance.attachMedia(video);
+            hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
           } else {
-            const a = document.createElement("a");
-            a.className = "gdrive-btn";
-            a.href = item.url;
-            a.target = "_blank";
-            a.innerHTML = `<span>⬇ ${item.label}</span> <span class="quality">${item.quality}</span>`;
-            container.appendChild(a);
+            alert("আপনার ব্রাউজার HLS (.m3u8) স্ট্রিম সাপোর্ট করে না।");
           }
-        });
-      } else {
-        container.innerHTML = `
-          <div style="padding:12px; background:#1a1e2e; border-radius:8px; color:#facc15; font-size:13px;">
-            এই মুভিটির Google Drive ফাইল এখনো যুক্ত করা হয়নি।
-          </div>
-        `;
+        } else {
+          video.src = directUrl;
+          video.play().catch(() => {});
+        }
+        return;
+      }
+
+      video.pause();
+      video.style.display = "none";
+      video.removeAttribute("src");
+      iframe.style.display = "block";
+
+      if (item.driveFileId) {
+        iframe.src = `https://drive.google.com/file/d/${encodeURIComponent(item.driveFileId)}/preview`;
+        extLink.href = `https://drive.google.com/file/d/${encodeURIComponent(item.driveFileId)}/view`;
+        extLink.style.display = "inline-flex";
+      } else if (item.embedUrl || item.url) {
+        iframe.src = item.embedUrl || item.url;
+        extLink.href = item.url || item.embedUrl;
+        extLink.style.display = "inline-flex";
       }
     }
 
-    function showHomePage() {
-      clearInterval(countdownInterval);
+    function playCurrentStream() { if (activeStreamItem) activateStreamItem(activeStreamItem); }
+    function skipTimerNow() {
+      clearInterval(countdownTimer);
+      document.getElementById("timerOverlay").style.display = "none";
+      if (activeStreamItem) activateStreamItem(activeStreamItem);
+    }
+    function reloadStream() { if (activeStreamItem) activateStreamItem(activeStreamItem); }
+    function toggleTheatre() { document.getElementById("playerShell").classList.toggle("theatre"); }
+    function toggleFullscreen() {
+      const shell = document.getElementById("playerShell");
+      if (!document.fullscreenElement) {
+        if (shell.requestFullscreen) shell.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+    function setPlaybackSpeed(btn) {
+      const video = document.getElementById("cineboxVideo");
+      speedIndex = (speedIndex + 1) % speeds.length;
+      video.playbackRate = speeds[speedIndex];
+      btn.textContent = `${speeds[speedIndex]}x Speed`;
+    }
+    function stopVideoPlayer() {
+      const video = document.getElementById("cineboxVideo");
+      destroyHls();
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
       document.getElementById("driveIframe").src = "";
-      downloadPage.style.display = "none";
-      homePage.style.display = "block";
+      activeStreamItem = null;
     }
 
-    function closeModal() {
-      modal.style.display = "none";
+    async function openWatchView(movie) {
+      currentMovie = normalizeItem(movie, movie.media_type || "movie");
+      banglaToggle = false;
+      document.getElementById("browseView").style.display = "none";
+      document.getElementById("watchView").style.display = "block";
+      document.getElementById("miniPlayer").style.display = "flex";
+      document.getElementById("miniTitle").textContent = currentMovie.title;
+
+      document.getElementById("watchTitle").textContent = currentMovie.title;
+      document.getElementById("watchMeta").textContent = `${(currentMovie.release_date || "").slice(0, 4)} • ★ ${(currentMovie.vote_average || 0).toFixed(1)} • ${currentMovie.media_type === "tv" ? "SERIES" : "MOVIE"}`;
+      document.getElementById("watchOverview").textContent = currentMovie.overview || "No storyline available.";
+
+      setStreamBackdrop(currentMovie);
+
+      const epPanel = document.getElementById("episodePanel");
+      if (currentMovie.media_type === "tv") {
+        epPanel.style.display = "block";
+        await loadTvSeasons(currentMovie.id);
+      } else {
+        epPanel.style.display = "none";
+      }
+
+      updateSaveButton();
+      startCountdownAndLinks(currentMovie);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    let searchTimer;
-    searchInput.addEventListener("input", () => {
-      clearTimeout(searchTimer);
-      let query = searchInput.value.trim();
-      searchTimer = setTimeout(() => {
-        if (query) {
-          sectionTitle.textContent = `Search: "${query}"`;
-          fetchMovies(`${BASE_URL}/search/movie?api_key=${API_KEY}&query=${encodeURIComponent(query)}`);
-        } else {
-          sectionTitle.textContent = "Available on Google Drive";
-          loadCustomDriveMovies();
+    async function loadTvSeasons(tvId) {
+      const sel = document.getElementById("seasonSelect");
+      sel.innerHTML = "";
+      try {
+        const res = await fetch(`${BASE_URL}/tv/${tvId}?api_key=${API_KEY}`);
+        const data = await res.json();
+        const seasons = (data.seasons || []).filter(s => s.season_number > 0);
+        seasons.forEach(s => {
+          const opt = document.createElement("option");
+          opt.value = String(s.season_number);
+          opt.textContent = `Season ${s.season_number} (${s.episode_count} eps)`;
+          sel.appendChild(opt);
+        });
+        if (seasons.length) loadSeasonEpisodes(seasons[0].season_number);
+      } catch (_) {}
+    }
+
+    async function loadSeasonEpisodes(seasonNum) {
+      if (!currentMovie) return;
+      const list = document.getElementById("episodeList");
+      list.innerHTML = "";
+      try {
+        const res = await fetch(`${BASE_URL}/tv/${currentMovie.id}/season/${seasonNum}?api_key=${API_KEY}`);
+        const data = await res.json();
+        (data.episodes || []).forEach(ep => {
+          const b = document.createElement("button");
+          b.className = "pill-btn";
+          b.textContent = `Ep ${ep.episode_number}`;
+          b.title = ep.name || "";
+          b.onclick = () => {
+            document.querySelectorAll("#episodeList .pill-btn").forEach(x => x.classList.remove("active"));
+            b.classList.add("active");
+            document.getElementById("timerOverlay").style.display = "none";
+          };
+          list.appendChild(b);
+        });
+      } catch (_) {}
+    }
+
+    function startCountdownAndLinks(movie) {
+      clearInterval(countdownTimer);
+      const overlay = document.getElementById("timerOverlay");
+      const countEl = document.getElementById("timerCount");
+      const linksBox = document.getElementById("dlLinksBox");
+
+      activeStreamItem = null;
+      overlay.style.display = "flex";
+      linksBox.innerHTML = "";
+
+      let left = parseInt(SITE_SETTINGS.timer, 10) || 15;
+      countEl.textContent = String(left);
+
+      countdownTimer = setInterval(() => {
+        left--;
+        countEl.textContent = String(Math.max(0, left));
+        if (left <= 0) {
+          clearInterval(countdownTimer);
+          overlay.style.display = "none";
         }
-      }, 500);
-    });
+      }, 1000);
 
-    document.querySelectorAll(".categories button").forEach(btn => {
+      const links = GOOGLE_DRIVE_MOVIES[movie.id] || [];
+      if (!links.length) {
+        linksBox.innerHTML = '<div style="padding:10px;background:#171f30;border-radius:8px;color:#facc15;font-size:12px;">এই টাইটেলটির স্ট্রিম/ডাউনলোড লিংক এখনো যুক্ত করা হয়নি।</div>';
+        return;
+      }
+
+      links.forEach((item, index) => {
+        const hasStream = Boolean(item.streamUrl || item.driveFileId || item.embedUrl || (item.url && /\.(m3u8|mp4|webm|ogg)(\?|$)/i.test(item.url)));
+        if (hasStream) {
+          const btn = document.createElement("button");
+          btn.className = index === 0 ? "pill-btn active" : "pill-btn";
+          btn.textContent = `▶ ${item.label || "Play Stream"} (${item.quality || "HD"})`;
+          btn.onclick = () => {
+            document.querySelectorAll("#dlLinksBox .pill-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            activateStreamItem(item);
+          };
+          linksBox.appendChild(btn);
+          if (!activeStreamItem) activeStreamItem = item;
+        } else if (item.url) {
+          const a = document.createElement("a");
+          a.className = "pill-btn";
+          a.href = item.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = `⬇ ${item.label || "Download"} (${item.quality || "HD"})`;
+          linksBox.appendChild(a);
+        }
+      });
+    }
+
+    function closeWatchView() {
+      document.getElementById("watchView").style.display = "none";
+      document.getElementById("browseView").style.display = "block";
+    }
+    function reopenWatchView() { if (currentMovie) openWatchView(currentMovie); }
+    function stopMiniPlayer() {
+      clearInterval(countdownTimer);
+      stopVideoPlayer();
+      document.getElementById("miniPlayer").style.display = "none";
+      closeWatchView();
+    }
+    function scrollToLinks() { document.getElementById("dlLinksBox").scrollIntoView({ behavior: "smooth" }); }
+    function toggleBanglaStory() {
+      if (!currentMovie) return;
+      banglaToggle = !banglaToggle;
+      document.getElementById("watchOverview").textContent = banglaToggle
+        ? `বাংলা সারসংক্ষেপ: "${currentMovie.title}" এর স্ট্রিম ও ডাউনলোড সার্ভার নিচে দেওয়া আছে।`
+        : (currentMovie.overview || "No storyline available.");
+    }
+    function toggleWatchlistCurrent() {
+      if (!currentMovie) return;
+      const idx = WATCHLIST.findIndex(x => String(x.id) === String(currentMovie.id));
+      if (idx >= 0) WATCHLIST.splice(idx, 1);
+      else WATCHLIST.unshift(currentMovie);
+      localStorage.setItem(WATCHLIST_KEY, JSON.stringify(WATCHLIST));
+      syncWatchlistBadge();
+      updateSaveButton();
+    }
+    function updateSaveButton() {
+      const saved = currentMovie && WATCHLIST.some(x => String(x.id) === String(currentMovie.id));
+      document.getElementById("watchSaveBtn").textContent = saved ? "✓ Saved in Watchlist" : "+ Add to Watchlist";
+    }
+    function castVote(type) {
+      document.querySelectorAll(".poll-row").forEach(r => r.classList.toggle("selected", r.dataset.vote === type));
+      const map = { must: "voteMust", good: "voteGood", avg: "voteAvg" };
+      const el = document.getElementById(map[type]);
+      el.textContent = String((parseInt(el.textContent, 10) || 0) + 1);
+    }
+    function changePage(delta) { currentPage = Math.max(1, currentPage + delta); runQuery(); }
+    function goToPage() {
+      const v = parseInt(document.getElementById("goPageInput").value, 10);
+      if (v > 0) { currentPage = v; runQuery(); }
+    }
+    function openSettings() { document.getElementById("settingsModal").style.display = "block"; }
+    function closeSettings() { document.getElementById("settingsModal").style.display = "none"; }
+    function setFanGrad(grad) { document.getElementById("fanCard").style.background = grad; }
+
+    document.querySelectorAll("#chipBar .chip-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelector(".categories button.active")?.classList.remove("active");
+        document.querySelectorAll("#chipBar .chip-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        let genreId = btn.dataset.genre;
-        searchInput.value = "";
-        if (genreId === "custom") {
-          sectionTitle.textContent = "Available on Google Drive";
-          loadCustomDriveMovies();
-        } else if (genreId) {
-          sectionTitle.textContent = `${btn.textContent} Movies`;
-          fetchMovies(`${BASE_URL}/discover/movie?api_key=${API_KEY}&with_genres=${genreId}`);
-        } else {
-          sectionTitle.textContent = "Trending Movies";
-          fetchMovies(`${BASE_URL}/trending/movie/week?api_key=${API_KEY}`);
-        }
+        if (btn.dataset.source) { activeSource = btn.dataset.source; activeTab = "home"; }
+        if (btn.dataset.mode) switchTab(btn.dataset.mode);
+        if (btn.dataset.lang) { document.getElementById("languageFilter").value = btn.dataset.lang; activeSource = "discover"; }
+        if (btn.dataset.genre) { document.getElementById("genreFilter").value = btn.dataset.genre; activeSource = "discover"; }
+        currentPage = 1;
+        runQuery();
       });
     });
 
-    function focusSearch() {
-      showHomePage();
-      searchInput.focus();
-      searchInput.scrollIntoView({ behavior: "smooth" });
-    }
+    document.getElementById("languageFilter").addEventListener("change", () => { currentPage = 1; runQuery(); });
+    document.getElementById("genreFilter").addEventListener("change", () => { currentPage = 1; runQuery(); });
+    document.getElementById("searchInput").addEventListener("input", () => {
+      clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(() => { currentPage = 1; runQuery(); }, 350);
+    });
 
-    sectionTitle.textContent = "Available on Google Drive";
-    loadCustomDriveMovies();
+    window.addEventListener("firebase-ready", async () => {
+      try {
+        const sDoc = await window.getDoc(window.doc(window.db, "settings", "global"));
+        if (sDoc.exists()) SITE_SETTINGS = sDoc.data();
+        const snap = await window.getDocs(window.collection(window.db, "movies"));
+        GOOGLE_DRIVE_MOVIES = {};
+        snap.forEach(d => { GOOGLE_DRIVE_MOVIES[d.id] = d.data().links; });
+        const ids = Object.keys(GOOGLE_DRIVE_MOVIES);
+        const results = await Promise.allSettled(ids.map(id => fetch(`${BASE_URL}/movie/${id}?api_key=${API_KEY}`).then(r => r.json())));
+        CACHED_FIREBASE_MOVIES = results
+          .filter(r => r.status === "fulfilled" && r.value && r.value.id)
+          .map(r => normalizeItem(r.value, "movie"));
+        if (CACHED_FIREBASE_MOVIES.length && activeTab === "home") {
+          activeSource = "custom";
+          document.getElementById("sectionTitle").textContent = "Available on Google Drive";
+          renderMovies(CACHED_FIREBASE_MOVIES);
+          updateHeroBanner(CACHED_FIREBASE_MOVIES[0]);
+        }
+      } catch (_) {}
+    });
+
+    renderCollections();
+    syncWatchlistBadge();
+    runQuery();
+  </script>
+
+  <script>
+    (function () {
+      const SMALL_BANNER_320 = [
+        { type: "iframe", key: "04ba5bdc62fb385f2336aeaa4866657e", width: 320, height: 50, src: "https://bancadeltempoidea.org/22/04ba5bdc62fb385f2336aeaa4866657e" }
+      ];
+
+      const SMALL_BANNER_468 = [
+        { type: "iframe", key: "c840163a9d0e2cac985c206304ef90e6", width: 468, height: 60, src: "https://bancadeltempoidea.org/22/c840163a9d0e2cac985c206304ef90e6" }
+      ];
+
+      const BANNER_UNITS_15 = [
+        { type: "iframe", key: "2e7601e9a4903b2b62a0188347515e6e", width: 728, height: 90, src: "https://bancadeltempoidea.org/22/2e7601e9a4903b2b62a0188347515e6e" },
+        { type: "script", src: "https://bancadeltempoidea.org/14/7afb72719d852e8d8c62c30347049cbc" },
+        { type: "iframe", key: "c840163a9d0e2cac985c206304ef90e6", width: 468, height: 60, src: "https://bancadeltempoidea.org/22/c840163a9d0e2cac985c206304ef90e6" },
+        { type: "iframe", key: "1196b1f23a8f7693bc6a46b11e956d29", width: 300, height: 250, src: "https://bancadeltempoidea.org/22/1196b1f23a8f7693bc6a46b11e956d29" },
+        { type: "iframe", key: "04ba5bdc62fb385f2336aeaa4866657e", width: 320, height: 50, src: "https://bancadeltempoidea.org/22/04ba5bdc62fb385f2336aeaa4866657e" },
+        { type: "iframe", key: "fba6266e1bb2c17c74a98d9beecc4488", width: 160, height: 300, src: "https://bancadeltempoidea.org/22/fba6266e1bb2c17c74a98d9beecc4488" },
+        { type: "iframe", key: "11c2659717f7fc9d0e57aec3d10e47cd", width: 160, height: 600, src: "https://bancadeltempoidea.org/22/11c2659717f7fc9d0e57aec3d10e47cd" },
+        { type: "script", src: "https://aarems.org/1/aaf28769d454716d823e6ff5823389ca" },
+        { type: "iframe", key: "2e7601e9a4903b2b62a0188347515e6e", width: 728, height: 90, src: "https://bancadeltempoidea.org/22/2e7601e9a4903b2b62a0188347515e6e" },
+        { type: "iframe", key: "c840163a9d0e2cac985c206304ef90e6", width: 468, height: 60, src: "https://bancadeltempoidea.org/22/c840163a9d0e2cac985c206304ef90e6" },
+        { type: "iframe", key: "1196b1f23a8f7693bc6a46b11e956d29", width: 300, height: 250, src: "https://bancadeltempoidea.org/22/1196b1f23a8f7693bc6a46b11e956d29" },
+        { type: "iframe", key: "04ba5bdc62fb385f2336aeaa4866657e", width: 320, height: 50, src: "https://bancadeltempoidea.org/22/04ba5bdc62fb385f2336aeaa4866657e" },
+        { type: "script", src: "https://bancadeltempoidea.org/14/7afb72719d852e8d8c62c30347049cbc" },
+        { type: "native", containerId: "cinebox-native-ad", src: "https://bancadeltempoidea.org/21/22b8209b432c0c7c295b13d5515fd85f" },
+        { type: "iframe", key: "fba6266e1bb2c17c74a98d9beecc4488", width: 160, height: 300, src: "https://bancadeltempoidea.org/22/fba6266e1bb2c17c74a98d9beecc4488" }
+      ];
+
+      const MODAL_UNITS_10 = BANNER_UNITS_15.slice(0, 10);
+      let globalScriptsLoaded = false;
+
+      function mountAdUnit(host, unit, idx) {
+        if (host.dataset.mounted === "1") return;
+        host.dataset.mounted = "1";
+        host.innerHTML = "";
+
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "ad-retry-btn";
+        retry.textContent = "Reload";
+        retry.onclick = () => {
+          host.dataset.mounted = "";
+          mountAdUnit(host, unit, idx);
+        };
+        host.appendChild(retry);
+
+        if (unit.type === "iframe") {
+          const iframe = document.createElement("iframe");
+          iframe.width = String(unit.width);
+          iframe.height = String(unit.height);
+          iframe.scrolling = "no";
+          iframe.loading = "lazy";
+          iframe.referrerPolicy = "no-referrer-when-downgrade";
+          iframe.style.width = "100%";
+          iframe.style.maxWidth = unit.width + "px";
+          iframe.style.height = unit.height + "px";
+          iframe.srcdoc =
+            "<!DOCTYPE html><html><body style='margin:0;padding:0;background:transparent;overflow:hidden;'>" +
+            "<script>atOptions={key:'" + unit.key + "',format:'iframe',height:" + unit.height + ",width:" + unit.width + ",params:{}};<\/script>" +
+            "<script src='" + unit.src + "'><\/script>" +
+            "</body></html>";
+          host.appendChild(iframe);
+        } else if (unit.type === "native") {
+          const box = document.createElement("div");
+          box.className = "ad-native-slot";
+          const target = document.createElement("div");
+          target.id = unit.containerId + "-" + idx;
+          box.appendChild(target);
+          const s = document.createElement("script");
+          s.async = true;
+          s.setAttribute("data-cfasync", "false");
+          s.src = unit.src;
+          box.appendChild(s);
+          host.appendChild(box);
+        } else {
+          const label = document.createElement("span");
+          label.style.cssText = "font-size:11px;color:#94a3b8;padding:8px;";
+          label.textContent = "Sponsor Tag #" + (idx + 1) + " Active";
+          host.appendChild(label);
+          if (!globalScriptsLoaded) {
+            globalScriptsLoaded = true;
+            const s = document.createElement("script");
+            s.async = true;
+            s.setAttribute("data-cfasync", "false");
+            s.src = unit.src;
+            document.body.appendChild(s);
+          }
+        }
+      }
+
+      function buildGroup(groupEl, units) {
+        if (!groupEl || groupEl.dataset.built === "1") return;
+        groupEl.dataset.built = "1";
+
+        const io = ("IntersectionObserver" in window)
+          ? new IntersectionObserver((entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  const unit = entry.target.__adUnit;
+                  const idx = entry.target.__adIdx;
+                  mountAdUnit(entry.target, unit, idx);
+                  io.unobserve(entry.target);
+                }
+              });
+            }, { rootMargin: "250px 0px" })
+          : null;
+
+        units.forEach((unit, idx) => {
+          const slot = document.createElement("div");
+          slot.className = "ad-unit";
+          slot.style.minHeight = (unit.height ? Math.min(unit.height, 260) : 56) + "px";
+          slot.__adUnit = unit;
+          slot.__adIdx = idx;
+          groupEl.appendChild(slot);
+
+          if (io) {
+            io.observe(slot);
+          } else {
+            setTimeout(() => mountAdUnit(slot, unit, idx), idx * 140);
+          }
+        });
+      }
+
+      function initCineboxAds() {
+        const aboveSearch = document.getElementById("aboveSearchAd");
+        const belowHubs = document.getElementById("belowHubsAd");
+        const browseGroup = document.getElementById("browseAdsGroup");
+        const watchGroup = document.getElementById("watchAdsGroup");
+        const modalGroup = document.getElementById("modalAdsGroup");
+
+        const schedule = window.requestIdleCallback
+          ? (fn) => window.requestIdleCallback(fn, { timeout: 1200 })
+          : (fn) => setTimeout(fn, 250);
+
+        schedule(() => {
+          buildGroup(aboveSearch, SMALL_BANNER_320);
+          buildGroup(belowHubs, SMALL_BANNER_468);
+        });
+        schedule(() => buildGroup(browseGroup, BANNER_UNITS_15));
+        schedule(() => buildGroup(watchGroup, BANNER_UNITS_15));
+        schedule(() => buildGroup(modalGroup, MODAL_UNITS_10));
+      }
+
+      const origRenderMovies = window.renderMovies;
+      if (typeof origRenderMovies === "function") {
+        window.renderMovies = function (movies) {
+          origRenderMovies(movies);
+          let lastPop = 0;
+          document.querySelectorAll("#movieGrid .poster-card").forEach((card) => {
+            card.addEventListener("click", () => {
+              const now = Date.now();
+              if (now - lastPop > 60000) {
+                lastPop = now;
+                window.open("https://auctionr.org/4/e8176a960d0e82f6363248b646e24c30", "_blank", "noopener,noreferrer");
+              }
+            }, { capture: true });
+          });
+        };
+      }
+
+      if (document.readyState === "complete") initCineboxAds();
+      else window.addEventListener("load", initCineboxAds, { once: true });
+    })();
   </script>
 </body>
 </html>
